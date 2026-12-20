@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaspi.kz — Интерактивный макет</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Roboto', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .tab-content {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tap-scale {
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    .tap-scale:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="bg-[#E5E7EB] min-h-screen flex items-center justify-center p-0 sm:p-6">
+
+  <!-- Мобильный фрейм шириной 390px -->
+  <div class="w-full sm:w-[390px] h-screen sm:h-[844px] bg-[#F5F5F7] sm:rounded-[40px] sm:shadow-[0_24px_60px_rgba(0,0,0,0.18)] sm:border-[8px] sm:border-[#1A1A1A] overflow-hidden flex flex-col relative text-[#1A1A1A]">
+
+    <!-- Status Bar (для десктопного фрейма) -->
+    <div class="hidden sm:flex bg-white px-7 pt-3 pb-1 items-center justify-between text-[12px] font-semibold text-[#1A1A1A] shrink-0">
+      <span>12:42</span>
+      <div class="w-24 h-5 bg-[#1A1A1A] rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] font-bold">5G</span>
+        <div class="w-5 h-2.5 border border-[#1A1A1A] rounded-[3px] p-[1px] flex items-center">
+          <div class="w-full h-full bg-[#1A1A1A] rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Header / Поиск + Корзина -->
+    <header id="app-header" class="bg-white px-4 pt-2.5 pb-2.5 sticky top-0 z-20 shrink-0 border-b border-[#E5E5EA]/70">
+      <div class="flex items-center gap-3">
+        <div class="flex-1 flex items-center bg-[#F2F2F7] rounded-xl px-3 py-2 gap-2.5 focus-within:ring-2 focus-within:ring-[#F14635]/40 transition">
+          <svg class="text-[#8E8E93] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            placeholder="Поиск по Kaspi.kz"
+            class="bg-transparent text-[15px] text-[#1A1A1A] placeholder-[#8E8E93] outline-none w-full"
+          />
+          <button onclick="showToast('Поиск по фото')" class="text-[#8E8E93] hover:text-[#1A1A1A] shrink-0 tap-scale" aria-label="Поиск по фото">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path>
+              <circle cx="12" cy="13" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Корзина с бейджем 9 -->
+        <button onclick="showToast('В корзине 9 товаров')" class="relative p-1.5 text-[#1A1A1A] hover:text-[#F14635] shrink-0 tap-scale" aria-label="Корзина">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+          <span class="absolute -top-0.5 -right-0.5 bg-[#F14635] text-white text-[10px] font-bold min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center leading-none border border-white">9</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Основная область прокрутки -->
+    <main class="flex-1 overflow-y-auto no-scrollbar pb-24 bg-[#F5F5F7]">
+
+      <!-- ВКЛАДКА 1: ГЛАВНАЯ (Light Mode) -->
+      <div id="tab-home" class="tab-content space-y-2.5">
+
+        <!-- Hero Баннер: Новогодняя акция -->
+        <section class="overflow-hidden shadow-sm">
+          <div class="bg-gradient-to-r from-[#FF4D1A] via-[#FF5E2B] to-[#FF7033] flex items-stretch min-h-[112px] relative">
+            <!-- Левая часть с текстом и бейджами -->
+            <div class="flex-1 p-3.5 pr-2 flex flex-col justify-between z-10">
+              <h2 class="text-[19px] font-extrabold text-white tracking-tight leading-tight">Новогодняя акция</h2>
+              <div class="flex items-center gap-1.5 flex-wrap mt-2">
+                <span class="bg-white text-[#F14635] text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-tight">до -50%</span>
+                <span class="bg-[#4CAF50] text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-tight">до 15% Б</span>
+                <span class="bg-[#FFEB3B] text-[#1A1A1A] text-[11px] font-extrabold px-2 py-0.5 rounded-full leading-tight">0·0·24</span>
+              </div>
+            </div>
+
+            <!-- Правая праздничная иллюстрация -->
+            <div class="w-[138px] relative bg-gradient-to-br from-[#3E2723] via-[#5D4037] to-[#2E4F2F] overflow-hidden shrink-0 flex items-center justify-center">
+              <!-- Ёлочные огни / атмосфера -->
+              <div class="absolute top-2 left-3 w-2 h-2 rounded-full bg-[#FFEB3B] blur-[1px]"></div>
+              <div class="absolute top-4 right-5 w-2.5 h-2.5 rounded-full bg-[#FF5252] blur-[1px]"></div>
+              <div class="absolute bottom-7 left-2 w-2 h-2 rounded-full bg-[#81C784] blur-[1px]"></div>
+              <div class="absolute top-8 left-1/2 w-1.5 h-1.5 rounded-full bg-white/80"></div>
+              <!-- Силуэт подарка и праздничного котика (SVG) -->
+              <svg class="w-24 h-24 relative z-10 mt-2" viewBox="0 0 100 100" fill="none">
+                <rect x="12" y="64" width="22" height="22" rx="3" fill="#E53935"/>
+                <rect x="21" y="64" width="4" height="22" fill="#FFEB3B"/>
+                <rect x="68" y="60" width="22" height="26" rx="3" fill="#1E88E5"/>
+                <rect x="77" y="60" width="4" height="26" fill="#FFFFFF"/>
+                <!-- Кот -->
+                <ellipse cx="50" cy="66" rx="18" ry="20" fill="#FFB74D"/>
+                <circle cx="50" cy="40" r="16" fill="#FFA726"/>
+                <polygon points="36,30 40,16 47,26" fill="#FB8C00"/>
+                <polygon points="64,30 60,16 53,26" fill="#FB8C00"/>
+                <circle cx="44" cy="39" r="2.2" fill="#212121"/>
+                <circle cx="56" cy="39" r="2.2" fill="#212121"/>
+                <polygon points="50,43 47.5,46 52.5,46" fill="#E57373"/>
+                <rect x="38" y="54" width="24" height="5" rx="2.5" fill="#F14635"/>
+              </svg>
+              <!-- Бейдж до 31.12 -->
+              <span class="absolute bottom-2 right-2 bg-white/95 text-[#1A1A1A] text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm z-20">до 31.12</span>
+            </div>
+          </div>
+
+          <!-- Белая полоса под баннером -->
+          <div class="bg-white text-[#1A1A1A] text-[11px] font-medium text-center py-1.5 px-3 border-b border-[#E5E5EA]/70">
+            В Kaspi Postomat — бесплатно <span class="text-[#8E8E93]">при заказе на любую сумму</span>
+          </div>
+        </section>
+
+        <!-- Сетка сервисов 4x2 (Light Mode) -->
+        <section class="bg-white px-2 py-5 grid grid-cols-4 gap-y-5 gap-x-1 text-center shadow-sm">
+          <!-- Магазин -->
+          <button onclick="showToast('Открытие раздела «Магазин»')" class="flex flex-col items-center gap-1.5 tap-scale relative">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635] relative">
+              <span class="absolute -top-0.5 -right-2 bg-[#FFEB3B] text-[#1A1A1A] text-[8px] font-extrabold px-1 py-[1px] rounded leading-none shadow-sm">0·0·24</span>
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Магазин</span>
+          </button>
+
+          <!-- Мой Банк -->
+          <button onclick="showToast('Открытие раздела «Мой Банк»')" class="flex flex-col items-center gap-1.5 tap-scale">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Мой Банк</span>
+          </button>
+
+          <!-- Платежи -->
+          <button onclick="showToast('Открытие раздела «Платежи»')" class="flex flex-col items-center gap-1.5 tap-scale">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path>
+                <line x1="8" y1="7" x2="16" y2="7"></line>
+                <line x1="8" y1="11" x2="16" y2="11"></line>
+                <line x1="8" y1="15" x2="12" y2="15"></line>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Платежи</span>
+          </button>
+
+          <!-- Переводы -->
+          <button onclick="showToast('Открытие раздела «Переводы»')" class="flex flex-col items-center gap-1.5 tap-scale">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m17 2 4 4-4 4"></path>
+                <path d="M3 11v-1a4 4 0 0 1 4-4h14"></path>
+                <path d="m7 22-4-4 4-4"></path>
+                <path d="M21 13v1a4 4 0 0 1-4 4H3"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Переводы</span>
+          </button>
+
+          <!-- Magnum -->
+          <button onclick="showToast('Открытие «Magnum»')" class="flex flex-col items-center gap-1.5 tap-scale">
+            <div class="w-10 h-10 rounded-xl bg-[#E91E63] text-white flex items-center justify-center shadow-sm">
+              <span class="text-[22px] font-black leading-none -mt-0.5">m</span>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Magnum</span>
+          </button>
+
+          <!-- Travel -->
+          <button onclick="showToast('Открытие раздела «Kaspi Travel»')" class="flex flex-col items-center gap-1.5 tap-scale relative">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635] relative">
+              <span class="absolute -top-0.5 -right-2 bg-[#FFEB3B] text-[#1A1A1A] text-[8px] font-extrabold px-1 py-[1px] rounded leading-none shadow-sm">0·0·24</span>
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="7" width="16" height="13" rx="2"></rect>
+                <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path>
+                <line x1="9" y1="12" x2="15" y2="12"></line>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Travel</span>
+          </button>
+
+          <!-- Госуслуги (открывает светлый экран Госуслуг) -->
+          <button onclick="openGosServices('home')" class="flex flex-col items-center gap-1.5 tap-scale">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="3" y1="22" x2="21" y2="22"></line>
+                <line x1="6" y1="18" x2="6" y2="11"></line>
+                <line x1="10" y1="18" x2="10" y2="11"></line>
+                <line x1="14" y1="18" x2="14" y2="11"></line>
+                <line x1="18" y1="18" x2="18" y2="11"></line>
+                <polygon points="12 2 20 7 4 7"></polygon>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Госуслуги</span>
+          </button>
+
+          <!-- Работа -->
+          <button onclick="showToast('Открытие раздела «Работа»')" class="flex flex-col items-center gap-1.5 tap-scale">
+            <div class="w-11 h-11 flex items-center justify-center text-[#F14635]">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                <circle cx="15" cy="14" r="2.2"></circle>
+                <path d="m17 16 1.5 1.5"></path>
+              </svg>
+            </div>
+            <span class="text-[11px] font-medium text-[#1A1A1A] leading-tight">Работа</span>
+          </button>
+        </section>
+
+        <!-- Горизонтальная 2-строчная сетка продуктов (Light Mode) -->
+        <section class="bg-white py-3.5 shadow-sm">
+          <div class="overflow-x-auto no-scrollbar px-4">
+            <div class="grid grid-rows-2 grid-flow-col auto-cols-[205px] gap-x-3 gap-y-3.5 w-max">
+              <!-- Рассрочка 0-0-24 -->
+              <button onclick="showToast('Рассрочка 0-0-24')" class="flex items-center gap-3 text-left tap-scale">
+                <div class="w-10 h-10 rounded-xl bg-[#FFEB3B] text-[#1A1A1A] flex items-center justify-center shrink-0 font-extrabold text-[11px] tracking-tighter shadow-sm">
+                  0·0·24
+                </div>
+                <span class="text-[14px] font-medium text-[#1A1A1A] leading-tight">Рассрочка 0-0-24</span>
+              </button>
+
+              <!-- Кредит Наличными -->
+              <button onclick="showToast('Кредит Наличными до 2,2 млн ₸')" class="flex items-center gap-3 text-left tap-scale">
+                <div class="w-10 h-10 rounded-xl bg-[#00A859] text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </div>
+                <div class="leading-tight">
+                  <p class="text-[13.5px] font-medium text-[#1A1A1A]">Кредит Наличными</p>
+                  <p class="text-[12px] text-[#8E8E93]">до 2,2 млн ₸</p>
+                </div>
+              </button>
+
+              <!-- Накопительный Депозит -->
+              <button onclick="showToast('Накопительный Депозит')" class="flex items-center gap-3 text-left tap-scale">
+                <div class="w-10 h-10 rounded-xl bg-[#FFEB3B] text-[#1A1A1A] flex items-center justify-center shrink-0 shadow-sm">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.66 3.13 3 7 3s7-1.34 7-3V7"/><path d="M5 12v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5"/></svg>
+                </div>
+                <span class="text-[13.5px] font-medium text-[#1A1A1A] leading-tight">Накопительный<br/>Депозит</span>
+              </button>
+
+              <!-- Kaspi Депозит -->
+              <button onclick="showToast('Kaspi Депозит')" class="flex items-center gap-3 text-left tap-scale">
+                <div class="w-10 h-10 rounded-xl bg-[#FFEB3B] text-[#1A1A1A] flex items-center justify-center shrink-0 font-extrabold text-[15px] shadow-sm">
+                  ₸$
+                </div>
+                <span class="text-[14px] font-medium text-[#1A1A1A] leading-tight">Kaspi Депозит</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Magnum Promo Card -->
+        <section class="px-4 pt-1">
+          <div onclick="showToast('Magnum: Супер скидки до -41%')" class="rounded-2xl bg-gradient-to-r from-[#DCEEFF] via-[#EEF6FF] to-[#CFE6FF] p-3 flex items-center justify-between gap-2.5 cursor-pointer tap-scale border border-[#E5E5EA] shadow-sm">
+            <div class="shrink-0 pr-1">
+              <p class="text-[12px] font-black text-[#E91E63] leading-none tracking-tight">magnum</p>
+              <p class="text-[8px] font-bold text-[#1A1A1A] uppercase mt-1 leading-none">СУПЕР СКИДКИ</p>
+              <div class="flex items-baseline gap-0.5 mt-0.5">
+                <span class="text-[8px] font-bold text-[#4A148C]">до</span>
+                <span class="text-[22px] font-black text-[#4A148C] leading-none">-41%</span>
+              </div>
+            </div>
+
+            <!-- Мини-плитки категорий -->
+            <div class="flex-1 grid grid-cols-4 gap-1">
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#F48FB1] to-[#E91E63] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">СОКИ</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">259₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#CE93D8] to-[#8E24AA] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">КРУПЫ</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">399₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#90CAF9] to-[#1E88E5] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">СНЕКИ</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">479₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#FFCC80] to-[#FB8C00] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">МАСЛО</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">1399₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#FFF59D] to-[#FBC02D] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-[#1A1A1A] leading-none">МОЛОКО</span>
+                <span class="self-end bg-[#F14635] text-white text-[6px] font-black px-0.5 rounded">549₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#A5D6A7] to-[#43A047] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">КОНСЕРВЫ</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">699₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#FFAB91] to-[#F4511E] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">СЛАДОСТИ</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">429₸</span>
+              </div>
+              <div class="h-10 rounded-md bg-gradient-to-br from-[#80DEEA] to-[#00ACC1] p-1 flex flex-col justify-between">
+                <span class="text-[6px] font-bold text-white leading-none">ЧАЙ</span>
+                <span class="self-end bg-[#FFEB3B] text-[#1A1A1A] text-[6px] font-black px-0.5 rounded">899₸</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Секция: Вы недавно смотрели -->
+        <section class="px-4 pt-1 pb-3 space-y-2.5">
+          <h2 class="text-[16px] font-bold text-[#1A1A1A]">Вы недавно смотрели</h2>
+          <div class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1">
+
+            <!-- Карточка 1 -->
+            <div onclick="showToast('Кроссовки черные')" class="min-w-[100px] w-[100px] h-[104px] rounded-xl bg-white border border-[#E5E5EA] shadow-sm relative flex items-center justify-center p-2 shrink-0 cursor-pointer tap-scale overflow-hidden">
+              <svg class="w-16 h-12" viewBox="0 0 80 50" fill="none">
+                <path d="M10 34c10-2 18-10 26-20 4 6 12 10 24 12 6 1 10 5 10 10H8c-2 0-1-2 2-2z" fill="#212121"/>
+                <rect x="8" y="36" width="64" height="5" rx="2.5" fill="#424242"/>
+              </svg>
+              <span class="absolute bottom-1.5 left-1.5 bg-[#00A859] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-none">3% Б</span>
+            </div>
+
+            <!-- Карточка 2 -->
+            <div onclick="showToast('Кроссовки бежевые')" class="min-w-[100px] w-[100px] h-[104px] rounded-xl bg-white border border-[#E5E5EA] shadow-sm relative flex items-center justify-center p-2 shrink-0 cursor-pointer tap-scale overflow-hidden">
+              <svg class="w-16 h-12" viewBox="0 0 80 50" fill="none">
+                <path d="M10 34c10-2 18-10 26-20 4 6 12 10 24 12 6 1 10 5 10 10H8c-2 0-1-2 2-2z" fill="#8D6E63"/>
+                <rect x="8" y="36" width="64" height="5" rx="2.5" fill="#D7CCC8"/>
+              </svg>
+              <span class="absolute bottom-1.5 left-1.5 bg-[#00A859] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-none">3% Б</span>
+            </div>
+
+            <!-- Карточка 3 -->
+            <div onclick="showToast('Кроссовки высокие серые')" class="min-w-[100px] w-[100px] h-[104px] rounded-xl bg-white border border-[#E5E5EA] shadow-sm relative flex items-center justify-center p-2 shrink-0 cursor-pointer tap-scale overflow-hidden">
+              <span class="absolute top-1.5 left-1.5 bg-[#00A859] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded leading-none">10% Б</span>
+              <svg class="w-16 h-12 mt-2" viewBox="0 0 80 50" fill="none">
+                <path d="M12 34c8-4 14-14 20-24 6 8 14 14 28 16 6 1 10 4 10 10H10c-2 0-1-2 2-2z" fill="#616161"/>
+                <rect x="10" y="36" width="60" height="5" rx="2.5" fill="#E0E0E0"/>
+              </svg>
+              <span class="absolute bottom-1.5 left-1.5 bg-[#F14635] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-none">-30%</span>
+            </div>
+
+            <!-- Карточка 4 -->
+            <div onclick="showToast('Кроссовки спорт')" class="min-w-[100px] w-[100px] h-[104px] rounded-xl bg-white border border-[#E5E5EA] shadow-sm relative flex items-center justify-center p-2 shrink-0 cursor-pointer tap-scale overflow-hidden">
+              <span class="absolute top-1.5 left-1.5 bg-[#00A859] text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded leading-none">10% Б</span>
+              <svg class="w-16 h-12 mt-2" viewBox="0 0 80 50" fill="none">
+                <path d="M10 34c10-2 18-10 26-20 4 6 12 10 24 12 6 1 10 5 10 10H8c-2 0-1-2 2-2z" fill="#37474F"/>
+                <rect x="8" y="36" width="64" height="5" rx="2.5" fill="#CFD8DC"/>
+              </svg>
+              <span class="absolute bottom-1.5 left-1.5 bg-[#F14635] text-white text-[9px] font-bold px-1.5 py-0.5 rounded leading-none">-20%</span>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ВКЛАДКА 2: KASPI QR -->
+      <div id="tab-qr" class="tab-content hidden h-full flex flex-col">
+        <div class="bg-[#1A1A1A] text-white flex-1 flex flex-col items-center justify-center px-6 py-10 min-h-[600px]">
+          <p class="text-[16px] font-semibold mb-1">Наведите камеру на QR-код</p>
+          <p class="text-[13px] text-white/60 mb-8 text-center">Для оплаты покупок, переводов и снятия наличных</p>
+
+          <div class="w-56 h-56 relative flex items-center justify-center mb-10">
+            <div class="absolute top-0 left-0 w-10 h-10 border-t-4 border-l-4 border-[#F14635] rounded-tl-2xl"></div>
+            <div class="absolute top-0 right-0 w-10 h-10 border-t-4 border-r-4 border-[#F14635] rounded-tr-2xl"></div>
+            <div class="absolute bottom-0 left-0 w-10 h-10 border-b-4 border-l-4 border-[#F14635] rounded-bl-2xl"></div>
+            <div class="absolute bottom-0 right-0 w-10 h-10 border-b-4 border-r-4 border-[#F14635] rounded-br-2xl"></div>
+            <div class="w-full h-[2px] bg-[#F14635]/80 shadow-[0_0_12px_#F14635] animate-pulse"></div>
+          </div>
+
+          <button onclick="showToast('Показан ваш персональный QR-код')" class="bg-white/10 hover:bg-white/20 text-white text-[14px] font-medium px-6 py-3 rounded-xl transition tap-scale">
+            Показать мой QR
+          </button>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 3: СООБЩЕНИЯ -->
+      <div id="tab-messages" class="tab-content hidden bg-white min-h-[600px]">
+        <div class="px-4 py-4 border-b border-[#E5E5EA]">
+          <h2 class="text-[20px] font-bold text-[#1A1A1A]">Сообщения</h2>
+        </div>
+        <div class="divide-y divide-[#E5E5EA]">
+          <div onclick="showToast('Уведомление от Kaspi Gold')" class="flex items-start gap-3 px-4 py-3.5 hover:bg-[#F5F5F7] cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-[#FFF0EE] text-[#F14635] flex items-center justify-center shrink-0 font-bold text-sm">KG</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center mb-0.5">
+                <p class="text-[14px] font-semibold text-[#1A1A1A]">Kaspi Gold</p>
+                <span class="text-[11px] text-[#8E8E93]">18:42</span>
+              </div>
+              <p class="text-[13px] text-[#8E8E93] truncate">Покупка: 4 250 ₸. Начислено 212 Б.</p>
+            </div>
+          </div>
+
+          <div onclick="showToast('Уведомление от Kaspi Магазин')" class="flex items-start gap-3 px-4 py-3.5 hover:bg-[#F5F5F7] cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-[#F14635] text-white flex items-center justify-center shrink-0 font-bold text-sm">KM</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center mb-0.5">
+                <p class="text-[14px] font-semibold text-[#1A1A1A]">Магазин на Kaspi.kz</p>
+                <span class="text-[11px] text-[#8E8E93]">Вчера</span>
+              </div>
+              <p class="text-[13px] text-[#8E8E93] truncate">Ваш заказ №3498120 доставлен в Postomat</p>
+            </div>
+          </div>
+
+          <div onclick="showToast('Уведомление от Госуслуги')" class="flex items-start gap-3 px-4 py-3.5 hover:bg-[#F5F5F7] cursor-pointer">
+            <div class="w-10 h-10 rounded-full bg-[#00A859]/10 text-[#00A859] flex items-center justify-center shrink-0 font-bold text-sm">ГУ</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center mb-0.5">
+                <p class="text-[14px] font-semibold text-[#1A1A1A]">Госуслуги</p>
+                <span class="text-[11px] text-[#8E8E93]">16 дек</span>
+              </div>
+              <p class="text-[13px] text-[#8E8E93] truncate">Студенческий билет успешно обновлен</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    <!-- ЭКРАН: ГОСУСЛУГИ (Light Theme Layout) -->
+    <div id="view-gos" class="hidden absolute inset-0 bg-[#F5F5F7] z-30 flex flex-col tab-content text-[#1A1A1A]">
+      <!-- Status Bar -->
+      <div class="hidden sm:flex bg-white px-7 pt-3 pb-1 items-center justify-between text-[12px] font-semibold text-[#1A1A1A] shrink-0">
+        <span>12:40</span>
+        <div class="w-24 h-5 bg-[#1A1A1A] rounded-full mx-auto"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-bold">5G</span>
+          <div class="w-5 h-2.5 border border-[#1A1A1A] rounded-[3px] p-[1px] flex items-center">
+            <div class="w-full h-full bg-[#1A1A1A] rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header: Back arrow (<) on left, centered title 'Госуслуги' -->
+      <header class="bg-white px-4 pt-3 pb-3 shrink-0 flex items-center justify-between border-b border-[#E5E5EA]/70">
+        <button onclick="closeGosServices()" class="p-1.5 -ml-1.5 rounded-full hover:bg-[#F2F2F7] text-[#1A1A1A] tap-scale" aria-label="Назад">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h1 class="text-[18px] font-bold text-[#1A1A1A] tracking-tight">Госуслуги</h1>
+        <span class="w-9 shrink-0"></span>
+      </header>
+
+      <!-- Прокручиваемый контент Госуслуг -->
+      <div class="flex-1 overflow-y-auto no-scrollbar pb-24 px-3 space-y-3 bg-[#F5F5F7]">
+
+        <!-- Верхний блок: Segmented Control + Поиск -->
+        <div class="space-y-3 pt-3 pb-1">
+          <!-- Segmented control: 'Все услуги' / 'Мои заявки' -->
+          <div class="bg-[#F2F2F7] p-1 rounded-xl flex items-center gap-1 border border-[#E5E5EA]/80">
+            <button id="gos-seg-all" onclick="switchGosSegment('all')" class="flex-1 py-2 rounded-lg text-[13px] font-semibold bg-white text-[#1A1A1A] shadow-sm transition tap-scale">
+              Все услуги
+            </button>
+            <button id="gos-seg-apps" onclick="switchGosSegment('apps')" class="flex-1 py-2 rounded-lg text-[13px] font-medium text-[#8E8E93] hover:text-[#1A1A1A] transition tap-scale">
+              Мои заявки
+            </button>
+          </div>
+
+          <!-- Поиск по Госуслугам -->
+          <div class="flex items-center bg-[#F2F2F7] border border-[#E5E5EA]/80 rounded-xl px-3 py-2.5 gap-2.5 focus-within:ring-2 focus-within:ring-[#F14635]/40 transition">
+            <svg class="text-[#8E8E93] shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              placeholder="Поиск по Госуслугам"
+              class="bg-transparent text-[15px] text-[#1A1A1A] placeholder-[#8E8E93] outline-none w-full"
+            />
+          </div>
+        </div>
+
+        <!-- Контейнер с каруселью цифровых документов + 'Все документы' -->
+        <section class="bg-white rounded-2xl border border-[#E5E5EA] pt-3.5 pb-1 overflow-hidden shadow-sm">
+          <div class="flex gap-2.5 overflow-x-auto no-scrollbar px-3.5 pb-3 snap-x snap-mandatory">
+
+            <!-- Карточка 1: Удостоверение личности -->
+            <button onclick="openDocDetail('id_card')" class="min-w-[132px] w-[132px] h-[108px] rounded-xl bg-[#F8FAFC] hover:bg-[#F2F2F7] border border-[#E5E5EA] p-3 flex flex-col justify-between text-left shrink-0 snap-start tap-scale transition shadow-sm">
+              <div class="w-11 h-7 rounded-[4px] bg-gradient-to-br from-[#F4F8FB] to-[#DCE8F2] border border-[#CBD5E1] p-1 flex items-center gap-1 shadow-sm">
+                <div class="w-3 h-4 rounded-[2px] bg-[#94A3B8]/60 shrink-0"></div>
+                <div class="flex-1 space-y-1">
+                  <div class="h-1 w-full bg-[#38BDF8]/70 rounded-full"></div>
+                  <div class="h-0.5 w-3/4 bg-[#64748B]/50 rounded-full"></div>
+                  <div class="h-0.5 w-1/2 bg-[#64748B]/40 rounded-full"></div>
+                </div>
+              </div>
+              <p class="text-[12.5px] font-medium text-[#1A1A1A] leading-tight">Удостоверение личности</p>
+            </button>
+
+            <!-- Карточка 2: Паспорт гражданина РК -->
+            <button onclick="openDocDetail('passport')" class="min-w-[132px] w-[132px] h-[108px] rounded-xl bg-[#F8FAFC] hover:bg-[#F2F2F7] border border-[#E5E5EA] p-3 flex flex-col justify-between text-left shrink-0 snap-start tap-scale transition shadow-sm">
+              <div class="w-11 h-7 rounded-[4px] bg-gradient-to-br from-[#00B4D8] to-[#0077B6] border border-[#7DD3FC]/40 flex items-center justify-center shadow-sm">
+                <div class="w-3.5 h-3.5 rounded-full border border-[#FDE047]/90 flex items-center justify-center">
+                  <div class="w-1.5 h-1.5 rounded-full bg-[#FDE047]/85"></div>
+                </div>
+              </div>
+              <p class="text-[12.5px] font-medium text-[#1A1A1A] leading-tight">Паспорт гражданина РК</p>
+            </button>
+
+            <!-- Карточка 3: Студенческий билет -->
+            <button onclick="openDocDetail('student')" class="min-w-[132px] w-[132px] h-[108px] rounded-xl bg-[#F8FAFC] hover:bg-[#F2F2F7] border border-[#E5E5EA] p-3 flex flex-col justify-between text-left shrink-0 snap-start tap-scale transition shadow-sm">
+              <div class="w-11 h-7 rounded-[4px] bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] border border-white/25 flex items-center justify-center shadow-sm">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm0 13.7L4.74 12.7 4 16.5C4 18.43 7.58 20 12 20s8-1.57 8-3.5l-.74-3.8L12 16.7z"/>
+                </svg>
+              </div>
+              <p class="text-[12.5px] font-medium text-[#1A1A1A] leading-tight">Студенческий билет</p>
+            </button>
+          </div>
+
+          <!-- Нижняя ссылка 'Все документы >' -->
+          <button onclick="showToast('Открыты все цифровые документы')" class="w-full px-3.5 py-2.5 border-t border-[#E5E5EA] flex items-center justify-between text-left hover:bg-[#F5F5F7] transition tap-scale">
+            <span class="text-[14px] font-semibold text-[#007AFF]">Все документы</span>
+            <svg class="w-4 h-4 text-[#007AFF]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </section>
+
+        <!-- Горизонтальная полоса категорий с иконками -->
+        <section class="bg-white rounded-2xl border border-[#E5E5EA] px-2 pt-3 pb-0 overflow-hidden shadow-sm">
+          <div class="flex items-start justify-between gap-1 overflow-x-auto no-scrollbar">
+            <!-- Популярные (активная) -->
+            <button onclick="showToast('Категория: Популярные')" class="min-w-[70px] flex flex-col items-center gap-1.5 pb-2.5 border-b-2 border-[#F14635] shrink-0 tap-scale">
+              <div class="w-11 h-11 rounded-2xl bg-[#FFF0EE] flex items-center justify-center">
+                <svg class="w-6 h-6 text-[#F14635]" viewBox="0 0 24 24" fill="currentColor"><path d="m3 11 18-5v12L3 14v-3zm8 4.2 1.2 4.3a1.5 1.5 0 0 1-2.9.8L8 15.8"/></svg>
+              </div>
+              <span class="text-[11px] font-semibold text-[#F14635]">Популярные</span>
+            </button>
+
+            <!-- Справки -->
+            <button onclick="showToast('Категория: Справки')" class="min-w-[66px] flex flex-col items-center gap-1.5 pb-2.5 border-b-2 border-transparent shrink-0 tap-scale">
+              <div class="w-11 h-11 rounded-2xl bg-[#F2F2F7] flex items-center justify-center relative">
+                <svg class="w-6 h-6 text-[#475569]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span class="w-3.5 h-3.5 rounded-full bg-[#00A859] border-2 border-white absolute bottom-1.5 left-1.5"></span>
+              </div>
+              <span class="text-[11px] font-medium text-[#8E8E93]">Справки</span>
+            </button>
+
+            <!-- Авто -->
+            <button onclick="showToast('Категория: Авто')" class="min-w-[66px] flex flex-col items-center gap-1.5 pb-2.5 border-b-2 border-transparent shrink-0 tap-scale">
+              <div class="w-11 h-11 rounded-2xl bg-[#F2F2F7] flex items-center justify-center">
+                <svg class="w-6 h-6 text-[#F14635]" viewBox="0 0 24 24" fill="currentColor"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11h1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1v1a1 1 0 0 1-2 0v-1H7v1a1 1 0 0 1-2 0v-1H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h1zm2 3a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm10 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-[#8E8E93]">Авто</span>
+            </button>
+
+            <!-- Жилье -->
+            <button onclick="showToast('Категория: Жилье')" class="min-w-[66px] flex flex-col items-center gap-1.5 pb-2.5 border-b-2 border-transparent shrink-0 tap-scale">
+              <div class="w-11 h-11 rounded-2xl bg-[#E0F2FE] flex items-center justify-center">
+                <svg class="w-6 h-6 text-[#0284C7]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-[#8E8E93]">Жилье</span>
+            </button>
+
+            <!-- Семья -->
+            <button onclick="showToast('Категория: Семья')" class="min-w-[66px] flex flex-col items-center gap-1.5 pb-2.5 border-b-2 border-transparent shrink-0 tap-scale">
+              <div class="w-11 h-11 rounded-2xl bg-[#F2F2F7] flex items-center justify-center">
+                <svg class="w-6 h-6 text-[#3B82F6]" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="3"/><path d="M7 13a5 5 0 0 1 10 0v2H7v-2zm2 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
+              </div>
+              <span class="text-[11px] font-medium text-[#8E8E93]">Семья</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Секция: Популярные услуги -->
+        <section class="bg-white rounded-2xl border border-[#E5E5EA] px-4 py-4 shadow-sm">
+          <h3 class="text-[15px] font-bold text-[#1A1A1A] mb-2">Популярные услуги</h3>
+          <div class="divide-y divide-[#E5E5EA]">
+
+            <button onclick="openServiceDetail('Стать самозанятым', 'Открыть счет и начать принимать оплату в Kaspi.kz с автоматическим учетом налогов.', 'Оформить')" class="w-full flex items-center justify-between py-3 hover:bg-[#F5F5F7] text-left tap-scale -mx-1 px-1 rounded-xl">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#FFF0EE] text-[#F14635] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4"/><rect x="14" y="13" width="7" height="6" rx="1"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[14.5px] font-semibold text-[#1A1A1A] truncate">Стать самозанятым</p>
+                  <p class="text-[11.5px] text-[#8E8E93] truncate">Открыть счет и начать принимать оплату в Kaspi.kz</p>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-[#8E8E93] shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button onclick="openServiceDetail('Переоформление автомобиля', 'Покупка, продажа и постановка автомобиля на учет онлайн с проверкой штрафов и обременений.', 'Оформить')" class="w-full flex items-center justify-between py-3 hover:bg-[#F5F5F7] text-left tap-scale -mx-1 px-1 rounded-xl">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#FFF0EE] text-[#F14635] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2.5-4.3A2 2 0 0 0 13.8 5H7.2a2 2 0 0 0-1.7 1L3 10l-1.5 1.1C.7 11.3 0 12.1 0 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[14.5px] font-semibold text-[#1A1A1A] truncate">Переоформление автомобиля</p>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-[#8E8E93] shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+            <button onclick="openServiceDetail('Прописка', 'Постоянная и временная регистрация по месту жительства онлайн.', 'Оформить')" class="w-full flex items-center justify-between py-3 hover:bg-[#F5F5F7] text-left tap-scale -mx-1 px-1 rounded-xl">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-[#FFF0EE] text-[#F14635] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[14.5px] font-semibold text-[#1A1A1A] truncate">Прописка</p>
+                  <p class="text-[11.5px] text-[#8E8E93] truncate">Временная и постоянная</p>
+                </div>
+              </div>
+              <svg class="w-4 h-4 text-[#8E8E93] shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+
+          </div>
+        </section>
+      </div>
+
+      <!-- Нижняя навигация (Light Tab Bar внутри Госуслуг) -->
+      <nav class="bg-white/95 backdrop-blur-md border-t border-[#E5E5EA] px-4 pt-2 pb-5 sm:pb-6 flex justify-around items-center absolute bottom-0 left-0 right-0 z-20">
+        <button onclick="closeGosServices(); switchTab('home')" class="flex flex-col items-center gap-1 w-16 text-[#F14635] tap-scale">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span class="text-[10px] font-medium">Главная</span>
+        </button>
+
+        <button onclick="closeGosServices(); switchTab('qr')" class="flex flex-col items-center gap-1 w-16 text-[#8E8E93] hover:text-[#1A1A1A] tap-scale">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            <path d="M14 14h3v3h-3z"></path>
+            <path d="M20 20h-3"></path>
+            <path d="M20 14v.01"></path>
+          </svg>
+          <span class="text-[10px] font-medium">Kaspi QR</span>
+        </button>
+
+        <button onclick="closeGosServices(); switchTab('messages')" class="relative flex flex-col items-center gap-1 w-16 text-[#8E8E93] hover:text-[#1A1A1A] tap-scale">
+          <span class="absolute -top-1 right-2.5 bg-[#F14635] text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full leading-tight">68</span>
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="text-[10px] font-medium">Сообщения</span>
+        </button>
+
+        <button onclick="closeGosServices(); switchTab('services')" class="flex flex-col items-center gap-1 w-16 text-[#8E8E93] hover:text-[#1A1A1A] tap-scale">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+          <span class="text-[10px] font-medium">Сервисы</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ДЕТАЛЬНЫЙ ПРОСМОТР ЦИФРОВОГО ДОКУМЕНТА -->
+    <div id="view-doc-detail" class="hidden absolute inset-0 bg-[#F5F5F7] z-40 flex flex-col slide-up">
+      <!-- Status Bar -->
+      <div class="hidden sm:flex bg-white px-7 pt-3 pb-1 items-center justify-between text-[12px] font-semibold text-[#1A1A1A] shrink-0">
+        <span>23:11</span>
+        <div class="w-24 h-5 bg-[#1A1A1A] rounded-full mx-auto"></div>
+        <div class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3c-4.97 0-9 4.03-9 9h2c0-3.87 3.13-7 7-7s7 3.13 7 7h2c0-4.97-4.03-9-9-9zm0 4c-2.76 0-5 2.24-5 5h2c0-1.66 1.34-3 3-3s3 1.34 3 3h2c0-2.76-2.24-5-5-5zm0 4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+          <div class="w-5 h-2.5 border border-[#1A1A1A] rounded-[3px] p-[1px] flex items-center">
+            <div class="w-full h-full bg-[#1A1A1A] rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header class="bg-white px-4 py-3 border-b border-[#E5E5EA]/70 flex items-center justify-between shrink-0">
+        <button onclick="closeDocDetail()" class="p-1.5 -ml-1.5 rounded-full hover:bg-[#F2F2F7] text-[#1A1A1A] tap-scale" aria-label="Назад">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
+        <h1 id="detail-header-title" class="text-[16px] font-bold text-[#1A1A1A]">Цифровой документ</h1>
+        <span class="w-9 shrink-0"></span>
+      </header>
+
+      <!-- Верхние вкладки: Документ / Реквизиты -->
+      <div class="bg-white border-b border-[#E5E5EA] flex shrink-0">
+        <button id="doc-tab-btn-document" onclick="switchDocTab('document')" class="flex-1 py-3 text-[14px] font-bold text-[#F14635] border-b-2 border-[#F14635] transition">
+          Документ
+        </button>
+        <button id="doc-tab-btn-requisites" onclick="switchDocTab('requisites')" class="flex-1 py-3 text-[14px] font-medium text-[#8E8E93] border-b-2 border-transparent transition">
+          Реквизиты
+        </button>
+      </div>
+
+      <div id="doc-detail-body" class="flex-1 flex flex-col overflow-hidden">
+        <!-- ВКЛАДКА 1: ДОКУМЕНТ -->
+        <div id="doc-tab-document" class="flex-1 flex flex-col overflow-hidden tab-content">
+          <!-- Блок загрузки PDF или фото (чистый интерфейс без макета, имени файла и кнопок замены/удаления) -->
+          <div id="id-upload-section" class="flex-1 flex flex-col overflow-hidden">
+            <input id="id-file-input" type="file" accept="image/*,application/pdf" class="hidden" onchange="handleDocFileSelected(event)" />
+
+            <!-- Зона выбора файла (пустое состояние) -->
+            <div id="id-upload-empty" class="m-4 bg-white rounded-2xl border-2 border-dashed border-[#E5E5EA] hover:border-[#F14635]/60 px-5 py-12 text-center transition">
+              <div class="w-14 h-14 rounded-2xl bg-[#FFF0EE] text-[#F14635] flex items-center justify-center mx-auto mb-4">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p class="text-[15px] font-bold text-[#1A1A1A] mb-1">Загрузите документ</p>
+              <p class="text-[12px] text-[#8E8E93] mb-5">Выберите файл в формате PDF или фото</p>
+              <button onclick="triggerDocFileUpload()" class="px-6 py-3 rounded-xl bg-[#FFF0EE] hover:bg-[#FFE3DF] text-[#F14635] text-[14px] font-semibold tap-scale">
+                Выбрать PDF или фото
+              </button>
+            </div>
+
+            <!-- Предпросмотр загруженного фото (на весь экран без рамок, имени файла и кнопок замены/удаления) -->
+            <div id="id-preview-image-card" class="hidden flex-1 w-full h-full bg-white overflow-hidden">
+              <img id="id-preview-img" src="" alt="Документ" class="w-full h-full object-contain bg-white" />
+            </div>
+
+            <!-- Предпросмотр загруженного PDF (на весь экран без рамок, имени файла и кнопок замены/удаления) -->
+            <div id="id-preview-pdf-card" class="hidden flex-1 w-full h-full bg-white overflow-hidden">
+              <iframe id="id-pdf-iframe" src="" class="w-full h-full border-0 bg-white" title="Предпросмотр PDF"></iframe>
+            </div>
+          </div>
+        </div>
+
+        <!-- ВКЛАДКА 2: РЕКВИЗИТЫ (редактируемые поля с сохранением в localStorage) -->
+        <div id="doc-tab-requisites" class="hidden flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 tab-content">
+          <div id="requisites-fields-container" class="bg-white rounded-2xl border border-[#E5E5EA] divide-y divide-[#E5E5EA]"></div>
+
+          <button onclick="copyAllRequisites()" class="w-full py-3.5 rounded-2xl bg-[#F2F2F7] hover:bg-[#E5E5EA] text-[#1A1A1A] text-[14px] font-bold flex items-center justify-center gap-2 tap-scale">
+            <svg class="w-4 h-4 text-[#F14635]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Скопировать реквизиты
+          </button>
+        </div>
+      </div>
+
+      <!-- ЕДИНСТВЕННАЯ закрепленная снизу кнопка «Предъявить документ» -->
+      <div class="p-4 pt-3 bg-white border-t border-[#E5E5EA]/70 shrink-0">
+        <button onclick="openPresentQR()" class="w-full py-3.5 rounded-2xl bg-[#F14635] hover:bg-[#D93829] text-white text-[15px] font-bold shadow-md shadow-[#F14635]/20 flex items-center justify-center gap-2 tap-scale">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 20h-3M20 14v.01"/></svg>
+          Предъявить документ
+        </button>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: QR-КОД И 6-ЗНАЧНЫЙ КОД С КОПИРОВАНИЕМ И ТАЙМЕРОМ -->
+    <div id="modal-doc-qr" onclick="if(event.target === this) closePresentQR()" class="hidden absolute inset-0 bg-black/55 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="bg-white w-full sm:max-w-[344px] rounded-t-3xl sm:rounded-3xl p-5 text-center space-y-4 shadow-2xl slide-up">
+        <div class="flex items-center justify-between">
+          <span class="w-7"></span>
+          <h3 id="modal-doc-title" class="text-[16px] font-bold text-[#1A1A1A]">Документ</h3>
+          <button onclick="closePresentQR()" class="p-1.5 rounded-full bg-[#F2F2F7] text-[#8E8E93] hover:text-[#1A1A1A]" aria-label="Назад">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <p class="text-[13px] text-[#8E8E93] leading-snug">Покажите QR-код или назовите 6-значный код проверяющему</p>
+
+        <!-- Имитация QR-кода -->
+        <div class="mx-auto w-44 h-44 bg-white border border-[#E5E5EA] rounded-2xl p-3 flex items-center justify-center shadow-inner">
+          <svg class="w-full h-full text-[#1A1A1A]" viewBox="0 0 100 100" fill="currentColor">
+            <rect x="6" y="6" width="28" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="14" y="14" width="12" height="12" rx="1"/>
+            <rect x="66" y="6" width="28" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="74" y="14" width="12" height="12" rx="1"/>
+            <rect x="6" y="66" width="28" height="28" rx="4" fill="none" stroke="currentColor" stroke-width="6"/>
+            <rect x="14" y="74" width="12" height="12" rx="1"/>
+            <rect x="44" y="10" width="8" height="8"/>
+            <rect x="44" y="24" width="8" height="14"/>
+            <rect x="44" y="46" width="14" height="8"/>
+            <rect x="64" y="44" width="8" height="18"/>
+            <rect x="78" y="44" width="14" height="8"/>
+            <rect x="78" y="62" width="14" height="14"/>
+            <rect x="46" y="66" width="10" height="10"/>
+            <rect x="62" y="72" width="8" height="20"/>
+            <rect x="46" y="82" width="12" height="10"/>
+            <rect x="10" y="44" width="12" height="12"/>
+            <rect x="28" y="48" width="8" height="8"/>
+          </svg>
+        </div>
+
+        <!-- 6-значный код + кнопка копирования -->
+        <div class="bg-[#F5F5F7] rounded-2xl py-3 px-4 flex items-center justify-between">
+          <div class="text-left">
+            <p class="text-[11px] font-medium text-[#8E8E93]">Код доступа</p>
+            <p id="modal-doc-code" class="text-[26px] font-extrabold tracking-[0.14em] text-[#1A1A1A] leading-tight">482 910</p>
+          </div>
+          <button onclick="copyAccessCode()" class="px-3 py-2 rounded-xl bg-white border border-[#E5E5EA] text-[#1A1A1A] text-[12px] font-semibold flex items-center gap-1.5 hover:bg-[#F9F9FB] tap-scale">
+            <svg class="w-4 h-4 text-[#F14635]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Копия
+          </button>
+        </div>
+
+        <!-- Таймер обратного отсчета -->
+        <div class="flex items-center justify-center gap-1.5 text-[12px] text-[#8E8E93] pb-1">
+          <svg class="w-3.5 h-3.5 text-[#00A859]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span>Код обновится через <strong id="qr-timer" class="text-[#1A1A1A] font-semibold">01:00</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛЬНЫЙ ЛИСТ: ДЕТАЛИ УСЛУГИ -->
+    <div id="modal-service" class="hidden absolute inset-0 bg-black/40 backdrop-blur-[1px] z-50 flex items-end justify-center">
+      <div class="bg-white w-full rounded-t-3xl p-5 pb-8 space-y-4 shadow-2xl slide-up">
+        <div class="w-10 h-1 bg-[#E5E5EA] rounded-full mx-auto -mt-1"></div>
+        <div class="space-y-1.5">
+          <h3 id="service-modal-title" class="text-[19px] font-bold text-[#1A1A1A]">Услуга</h3>
+          <p id="service-modal-desc" class="text-[14px] text-[#8E8E93] leading-relaxed">Описание услуги</p>
+        </div>
+        <button id="service-modal-action" onclick="handleServiceAction()" class="w-full py-3.5 rounded-xl bg-[#F14635] hover:bg-[#D93829] text-white text-[15px] font-semibold transition tap-scale">
+          Оформить
+        </button>
+        <button onclick="closeServiceDetail()" class="w-full py-2.5 rounded-xl bg-[#F2F2F7] text-[#1A1A1A] text-[14px] font-medium tap-scale">
+          Закрыть
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast уведомление -->
+    <div id="toast" class="pointer-events-none opacity-0 transition-all duration-200 absolute bottom-20 left-1/2 -translate-x-1/2 bg-[#1A1A1A]/95 text-white text-[12px] font-medium px-4 py-2 rounded-full whitespace-nowrap shadow-lg z-[60]">
+      Сообщение
+    </div>
+    <!-- Нижняя навигация (Light Bottom Tab Bar) -->
+    <nav class="bg-white/95 backdrop-blur-md border-t border-[#E5E5EA] px-4 pt-2 pb-5 sm:pb-6 flex justify-around items-center absolute bottom-0 left-0 right-0 z-20">
+      <button data-tab="home" onclick="switchTab('home')" class="nav-btn flex flex-col items-center gap-1 w-16 text-[#F14635] tap-scale">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        <span class="text-[10px] font-medium">Главная</span>
+      </button>
+
+      <button data-tab="qr" onclick="switchTab('qr')" class="nav-btn flex flex-col items-center gap-1 w-16 text-[#8E8E93] tap-scale">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <path d="M14 14h3v3h-3z"></path>
+          <path d="M20 20h-3"></path>
+          <path d="M20 14v.01"></path>
+        </svg>
+        <span class="text-[10px] font-medium">Kaspi QR</span>
+      </button>
+
+      <button data-tab="messages" onclick="switchTab('messages')" class="nav-btn relative flex flex-col items-center gap-1 w-16 text-[#8E8E93] tap-scale">
+        <span class="absolute -top-1 right-2.5 bg-[#F14635] text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full leading-tight">68</span>
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        <span class="text-[10px] font-medium">Сообщения</span>
+      </button>
+
+      <button data-tab="services" onclick="switchTab('services')" class="nav-btn flex flex-col items-center gap-1 w-16 text-[#8E8E93] tap-scale">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+        <span class="text-[10px] font-medium">Сервисы</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script>
+    // Начальные данные и схема редактируемых реквизитов цифровых документов
+    const REQUISITES_STORAGE_KEY = 'kaspi_gos_doc_requisites_v1';
+
+    const DEFAULT_DOCUMENTS = {
+      id_card: {
+        title: 'Удостоверение личности',
+        badge: 'Республика Казахстан',
+        bgClass: 'bg-gradient-to-br from-[#0284C7] via-[#0E7490] to-[#0F766E]',
+        fields: [
+          { key: 'fio', label: 'ФИО', value: 'АХМЕТОВ АЙБЕК' },
+          { key: 'iin', label: 'ИИН', value: '940511300418', mono: true },
+          { key: 'dob', label: 'Дата рождения', value: '11.05.1994' },
+          { key: 'num', label: 'Номер документа', value: '048123045', mono: true },
+          { key: 'issue', label: 'Дата выдачи', value: '12.05.2022' },
+          { key: 'exp', label: 'Срок действия', value: '11.05.2032' },
+          { key: 'issuer', label: 'Орган выдачи', value: 'МВД РК' }
+        ]
+      },
+      passport: {
+        title: 'Паспорт гражданина РК',
+        badge: 'Для поездок',
+        bgClass: 'bg-gradient-to-br from-[#0B192C] via-[#132C4E] to-[#1E3A5F] border border-[#D4AF37]/40',
+        fields: [
+          { key: 'fio', label: 'ФИО', value: 'AKHMETOV AIBEK' },
+          { key: 'iin', label: 'ИИН', value: '940511300418', mono: true },
+          { key: 'dob', label: 'Дата рождения', value: '11.05.1994' },
+          { key: 'num', label: 'Номер паспорта', value: 'N12345102', mono: true },
+          { key: 'issue', label: 'Дата выдачи', value: '05.03.2023' },
+          { key: 'exp', label: 'Срок действия', value: '04.03.2033' },
+          { key: 'issuer', label: 'Орган выдачи', value: 'МВД РК' }
+        ]
+      },
+      student: {
+        title: 'Студенческий билет',
+        badge: 'КазНУ им. аль-Фараби',
+        bgClass: 'bg-gradient-to-br from-[#7F1D1D] via-[#9F1239] to-[#BE123C]',
+        fields: [
+          { key: 'fio', label: 'ФИО', value: 'АХМЕТОВ АЙБЕК' },
+          { key: 'iin', label: 'ИИН', value: '940511300418', mono: true },
+          { key: 'dob', label: 'Дата рождения', value: '11.05.1994' },
+          { key: 'num', label: 'Номер билета', value: 'ID 2024841', mono: true },
+          { key: 'university', label: 'ВУЗ', value: 'КазНУ им. аль-Фараби' },
+          { key: 'faculty', label: 'Факультет', value: 'Информационных технологий' },
+          { key: 'course', label: 'Курс', value: '2 курс' },
+          { key: 'exp', label: 'Срок действия', value: '30.06.2028' }
+        ]
+      }
+    };
+
+    // Загрузка сохраненных реквизитов из localStorage (с безопасным fallback)
+    function loadDocumentsState() {
+      const cloned = JSON.parse(JSON.stringify(DEFAULT_DOCUMENTS));
+      try {
+        const raw = localStorage.getItem(REQUISITES_STORAGE_KEY);
+        if (!raw) return cloned;
+        const saved = JSON.parse(raw);
+        Object.keys(cloned).forEach(docKey => {
+          if (saved && saved[docKey] && typeof saved[docKey] === 'object') {
+            cloned[docKey].fields.forEach(field => {
+              if (Object.prototype.hasOwnProperty.call(saved[docKey], field.key)) {
+                field.value = String(saved[docKey][field.key] ?? '');
+              }
+            });
+          }
+        });
+      } catch (e) {
+        // Если localStorage недоступен, используем значения по умолчанию
+      }
+      return cloned;
+    }
+
+    function saveDocumentsState() {
+      try {
+        const payload = {};
+        Object.keys(DOCUMENTS).forEach(docKey => {
+          payload[docKey] = {};
+          DOCUMENTS[docKey].fields.forEach(field => {
+            payload[docKey][field.key] = field.value;
+          });
+        });
+        localStorage.setItem(REQUISITES_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Игнорируем ошибку записи, если хранилище заблокировано
+      }
+    }
+
+    const DOCUMENTS = loadDocumentsState();
+
+    let previousTab = 'home';
+    let currentDocKey = 'id_card';
+    let currentDocTitle = 'Удостоверение личности';
+    const uploadedDocFiles = {};
+    let qrCountdownInterval = null;
+    let qrSecondsLeft = 60;
+
+    // Переключение вкладок Tab Bar
+    function switchTab(tabName) {
+      const tabs = ['home', 'qr', 'messages', 'services'];
+      const header = document.getElementById('app-header');
+
+      tabs.forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+
+      if (header) header.classList.toggle('hidden', tabName === 'qr');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('text-[#F14635]', isActive);
+        btn.classList.toggle('text-[#8E8E93]', !isActive);
+      });
+    }
+
+    // Открытие и закрытие «Госуслуг»
+    function openGosServices(fromTab = 'home') {
+      previousTab = fromTab;
+      document.getElementById('view-gos').classList.remove('hidden');
+    }
+
+    function switchGosSegment(segment) {
+      const btnAll = document.getElementById('gos-seg-all');
+      const btnApps = document.getElementById('gos-seg-apps');
+      const isAll = segment === 'all';
+      if (btnAll && btnApps) {
+        btnAll.className = isAll
+          ? 'flex-1 py-2 rounded-lg text-[13px] font-semibold bg-white text-[#1A1A1A] shadow-sm transition tap-scale'
+          : 'flex-1 py-2 rounded-lg text-[13px] font-medium text-[#8E8E93] hover:text-[#1A1A1A] transition tap-scale';
+        btnApps.className = !isAll
+          ? 'flex-1 py-2 rounded-lg text-[13px] font-semibold bg-white text-[#1A1A1A] shadow-sm transition tap-scale'
+          : 'flex-1 py-2 rounded-lg text-[13px] font-medium text-[#8E8E93] hover:text-[#1A1A1A] transition tap-scale';
+      }
+      if (!isAll) showToast('У вас пока нет активных заявок');
+    }
+
+    function closeGosServices() {
+      document.getElementById('view-gos').classList.add('hidden');
+      switchTab(previousTab);
+    }
+
+    // Открытие детального просмотра цифрового документа
+    function openDocDetail(docKey) {
+      const doc = DOCUMENTS[docKey];
+      if (!doc) return;
+      currentDocKey = docKey;
+      currentDocTitle = doc.title;
+
+      document.getElementById('detail-header-title').textContent = doc.title;
+
+      // Отрисовка редактируемых полей вкладки «Реквизиты»
+      renderRequisitesFields(docKey);
+
+      renderUploadedDocState();
+      switchDocTab('document');
+      document.getElementById('view-doc-detail').classList.remove('hidden');
+    }
+
+    // Рендер редактируемых строк реквизитов для выбранного документа
+    function renderRequisitesFields(docKey) {
+      const doc = DOCUMENTS[docKey];
+      const container = document.getElementById('requisites-fields-container');
+      if (!doc || !container) return;
+
+      container.innerHTML = '';
+
+      doc.fields.forEach(field => {
+        const row = document.createElement('div');
+        row.className = 'px-4 py-3 flex items-center justify-between gap-3';
+
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'flex-1 min-w-0';
+
+        const labelEl = document.createElement('label');
+        const inputId = `req-input-${docKey}-${field.key}`;
+        labelEl.setAttribute('for', inputId);
+        labelEl.className = 'block text-[11px] text-[#8E8E93]';
+        labelEl.textContent = field.label;
+
+        const inputEl = document.createElement('input');
+        inputEl.id = inputId;
+        inputEl.type = 'text';
+        inputEl.value = field.value;
+        inputEl.placeholder = `Введите ${field.label.toLowerCase()}`;
+        inputEl.className = `w-full bg-transparent text-sm font-medium text-[#1A1A1A] placeholder-[#8E8E93]/60 mt-0.5 outline-none border-b border-transparent focus:border-[#F14635] pb-0.5 transition ${field.mono ? 'font-mono tracking-wide' : ''}`;
+        inputEl.addEventListener('input', (e) => {
+          field.value = e.target.value;
+          saveDocumentsState();
+        });
+
+        inputWrap.appendChild(labelEl);
+        inputWrap.appendChild(inputEl);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'p-2 rounded-lg hover:bg-[#F2F2F7] text-[#8E8E93] hover:text-[#F14635] shrink-0 tap-scale';
+        copyBtn.setAttribute('aria-label', `Копировать ${field.label}`);
+        copyBtn.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+        copyBtn.addEventListener('click', () => {
+          copyTextFallback(inputEl.value.trim(), field.label);
+        });
+
+        row.appendChild(inputWrap);
+        row.appendChild(copyBtn);
+        container.appendChild(row);
+      });
+    }
+
+    // Переключение верхних вкладок «Документ» и «Реквизиты»
+    function switchDocTab(tab) {
+      const isDoc = tab === 'document';
+      const btnDoc = document.getElementById('doc-tab-btn-document');
+      const btnReq = document.getElementById('doc-tab-btn-requisites');
+
+      document.getElementById('doc-tab-document').classList.toggle('hidden', !isDoc);
+      document.getElementById('doc-tab-requisites').classList.toggle('hidden', isDoc);
+
+      btnDoc.classList.toggle('text-[#F14635]', isDoc);
+      btnDoc.classList.toggle('font-bold', isDoc);
+      btnDoc.classList.toggle('border-[#F14635]', isDoc);
+      btnDoc.classList.toggle('text-[#8E8E93]', !isDoc);
+      btnDoc.classList.toggle('font-medium', !isDoc);
+      btnDoc.classList.toggle('border-transparent', !isDoc);
+
+      btnReq.classList.toggle('text-[#F14635]', !isDoc);
+      btnReq.classList.toggle('font-bold', !isDoc);
+      btnReq.classList.toggle('border-[#F14635]', !isDoc);
+      btnReq.classList.toggle('text-[#8E8E93]', isDoc);
+      btnReq.classList.toggle('font-medium', isDoc);
+      btnReq.classList.toggle('border-transparent', isDoc);
+    }
+
+    // Работа с загрузкой PDF или фото документа (без имени и размера файла)
+    function triggerDocFileUpload() {
+      document.getElementById('id-file-input').click();
+    }
+
+    function renderUploadedDocState() {
+      const emptyEl = document.getElementById('id-upload-empty');
+      const imgCard = document.getElementById('id-preview-image-card');
+      const pdfCard = document.getElementById('id-preview-pdf-card');
+      const entry = uploadedDocFiles[currentDocKey];
+
+      if (!entry) {
+        emptyEl.classList.remove('hidden');
+        imgCard.classList.add('hidden');
+        pdfCard.classList.add('hidden');
+        document.getElementById('id-preview-img').src = '';
+        document.getElementById('id-pdf-iframe').src = '';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      if (entry.isPdf) {
+        imgCard.classList.add('hidden');
+        pdfCard.classList.remove('hidden');
+        document.getElementById('id-pdf-iframe').src = entry.url;
+      } else {
+        pdfCard.classList.add('hidden');
+        imgCard.classList.remove('hidden');
+        document.getElementById('id-preview-img').src = entry.url;
+      }
+    }
+
+    function handleDocFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (uploadedDocFiles[currentDocKey] && uploadedDocFiles[currentDocKey].url) {
+        URL.revokeObjectURL(uploadedDocFiles[currentDocKey].url);
+      }
+
+      const url = URL.createObjectURL(file);
+      const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+      uploadedDocFiles[currentDocKey] = { url, isPdf };
+
+      document.getElementById('id-file-input').value = '';
+      renderUploadedDocState();
+      showToast(isPdf ? 'PDF загружен' : 'Фото документа загружено');
+    }
+
+    function removeUploadedDocFile() {
+      if (uploadedDocFiles[currentDocKey] && uploadedDocFiles[currentDocKey].url) {
+        URL.revokeObjectURL(uploadedDocFiles[currentDocKey].url);
+      }
+      delete uploadedDocFiles[currentDocKey];
+      document.getElementById('id-file-input').value = '';
+      renderUploadedDocState();
+      showToast('Файл удален');
+    }
+
+    // Копирование реквизитов
+    function copyTextFallback(text, label) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(label ? `${label} скопировано` : 'Скопировано');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function copyRequisiteValue(elementId, label) {
+      const text = document.getElementById(elementId).textContent.trim();
+      copyTextFallback(text, label);
+    }
+
+    function copyAllRequisites() {
+      const doc = DOCUMENTS[currentDocKey];
+      if (!doc) return;
+      const summary = [
+        `${doc.title}`,
+        ...doc.fields.map(field => `${field.label}: ${field.value}`)
+      ].join('\n');
+      copyTextFallback(summary, 'Реквизиты');
+    }
+
+    function closeDocDetail() {
+      document.getElementById('view-doc-detail').classList.add('hidden');
+    }
+
+    // Генерация нового 6-значного кода
+    function generateAccessCode() {
+      const p1 = Math.floor(100 + Math.random() * 900);
+      const p2 = Math.floor(100 + Math.random() * 900);
+      document.getElementById('modal-doc-code').textContent = `${p1} ${p2}`;
+    }
+
+    // Запуск таймера обновления кода
+    function startQRTimer() {
+      clearInterval(qrCountdownInterval);
+      qrSecondsLeft = 60;
+      updateTimerText();
+
+      qrCountdownInterval = setInterval(() => {
+        qrSecondsLeft -= 1;
+        if (qrSecondsLeft <= 0) {
+          generateAccessCode();
+          qrSecondsLeft = 60;
+        }
+        updateTimerText();
+      }, 1000);
+    }
+
+    function updateTimerText() {
+      const mins = String(Math.floor(qrSecondsLeft / 60)).padStart(2, '0');
+      const secs = String(qrSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('qr-timer').textContent = `${mins}:${secs}`;
+    }
+
+    // Открытие и закрытие модалки QR
+    function openPresentQR() {
+      document.getElementById('modal-doc-title').textContent = currentDocTitle;
+      generateAccessCode();
+      startQRTimer();
+      document.getElementById('modal-doc-qr').classList.remove('hidden');
+    }
+
+    function closePresentQR() {
+      clearInterval(qrCountdownInterval);
+      document.getElementById('modal-doc-qr').classList.add('hidden');
+    }
+
+    // Копирование кода доступа (через document.execCommand для совместимости с iframe)
+    function copyAccessCode() {
+      const codeText = document.getElementById('modal-doc-code').textContent.replace(/\s+/g, '');
+      const tempInput = document.createElement('input');
+      tempInput.value = codeText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Код скопирован: ' + codeText);
+      } catch (e) {
+        showToast('Код: ' + codeText);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Модальный лист услуг
+    function openServiceDetail(title, desc, actionText) {
+      document.getElementById('service-modal-title').textContent = title;
+      document.getElementById('service-modal-desc').textContent = desc;
+      document.getElementById('service-modal-action').textContent = actionText || 'Оформить';
+      document.getElementById('modal-service').classList.remove('hidden');
+    }
+
+    function closeServiceDetail() {
+      document.getElementById('modal-service').classList.add('hidden');
+    }
+
+    function handleServiceAction() {
+      const title = document.getElementById('service-modal-title').textContent;
+      closeServiceDetail();
+      showToast(`Заявка «${title}» отправлена`);
+    }
+
+    // Уведомление Toast
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 1800);
+    }
+  </script>
+</body>
+</html>
